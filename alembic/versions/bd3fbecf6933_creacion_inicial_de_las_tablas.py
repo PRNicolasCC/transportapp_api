@@ -1,8 +1,8 @@
 """Creacion inicial de las tablas
 
-Revision ID: 9cc321819e22
+Revision ID: bd3fbecf6933
 Revises: 
-Create Date: 2025-10-18 18:36:52.105471
+Create Date: 2025-10-21 10:47:07.864993
 
 """
 from typing import Sequence, Union
@@ -10,10 +10,11 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-import geoalchemy2
+import geoalchemy2.types
+
 
 # revision identifiers, used by Alembic.
-revision: str = '9cc321819e22'
+revision: str = 'bd3fbecf6933'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -41,7 +42,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('placa')
     )
     op.create_index(op.f('ix_automotores_interno'), 'automotores', ['interno'], unique=False)
-    op.create_index(op.f('ix_automotores_nit_propietario'), 'automotores', ['nit_propietario'], unique=False)
     op.create_table('conductores',
     sa.Column('identificacion', sa.Integer(), nullable=False),
     sa.Column('nombres', sa.String(length=50), nullable=False),
@@ -66,12 +66,11 @@ def upgrade() -> None:
     op.create_table('pasajeros',
     sa.Column('identificacion', sa.Integer(), nullable=False),
     sa.Column('tipo_documento', sa.String(length=2), nullable=False),
-    sa.Column('nombres', sa.String(length=50), nullable=False),
-    sa.Column('apellidos', sa.String(length=50), nullable=False),
+    sa.Column('nombre_completo', sa.String(length=100), nullable=False),
     sa.Column('telefono', sa.String(length=15), nullable=True),
     sa.Column('email', sa.String(length=50), nullable=True),
     sa.Column('direccion', sa.String(length=80), nullable=True),
-    sa.Column('ubicacion_geografica', geoalchemy2.types.Geometry(geometry_type='POINT', dimension=2, spatial_index=False, from_text='ST_GeomFromEWKT', name='geometry'), nullable=True),
+    sa.Column('ubicacion_geografica', geoalchemy2.types.Geometry(geometry_type='POINT', srid=4326, dimension=2, spatial_index=False, from_text='ST_GeomFromEWKT', name='geometry'), nullable=True),
     sa.PrimaryKeyConstraint('identificacion')
     )
     op.create_index(op.f('ix_pasajeros_email'), 'pasajeros', ['email'], unique=False)
@@ -100,6 +99,15 @@ def upgrade() -> None:
     sa.Column('tiempo_estimado_min', sa.Integer(), nullable=True),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('nombre')
+    )
+    op.create_table('solicitudes',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('nombre_pasajero', sa.String(length=50), nullable=False),
+    sa.Column('telefono', sa.String(length=25), nullable=False),
+    sa.Column('latitud', sa.Float(), nullable=False),
+    sa.Column('longitud', sa.Float(), nullable=False),
+    sa.Column('fecha_solicitud', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
+    sa.PrimaryKeyConstraint('id')
     )
     op.create_table('tipos_combustible',
     sa.Column('id', sa.String(length=1), nullable=False),
@@ -132,6 +140,7 @@ def downgrade() -> None:
     op.drop_table('usuarios')
     op.drop_table('tipos_documento')
     op.drop_table('tipos_combustible')
+    op.drop_table('solicitudes')
     op.drop_table('rutas')
     op.drop_index(op.f('ix_propietarios_telefono'), table_name='propietarios')
     op.drop_index(op.f('ix_propietarios_email'), table_name='propietarios')
@@ -143,7 +152,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_conductores_telefono'), table_name='conductores')
     op.drop_index(op.f('ix_conductores_email'), table_name='conductores')
     op.drop_table('conductores')
-    op.drop_index(op.f('ix_automotores_nit_propietario'), table_name='automotores')
     op.drop_index(op.f('ix_automotores_interno'), table_name='automotores')
     op.drop_table('automotores')
     # ### end Alembic commands ###

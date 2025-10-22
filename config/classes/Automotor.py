@@ -1,26 +1,26 @@
 from config.database.connection import get_db
 from config.database.models import AutomotorDB
 
-from fastapi import Depends, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from typing import List, Any, Dict
+from typing import Optional
 
 class Automotor:
     # 1. El constructor debe recibir la sesión de la BD.
-    def __init__(self, db: Session):
+    def __init__(self, db: Session = get_db):
         self.db = db
 
     # Los métodos estáticos reciben la sesión de la BD como paramétro desde su invocación.
     @staticmethod
-    def show_all(db: Session) -> list:
+    def show_all(db: Session) -> list[AutomotorDB]:
         # Aquí, FastAPI llama a next(get_db()) e inyecta la sesión real 'db' en el argumento 'db'
-        vehiculos: list = db.query(AutomotorDB).all()
+        vehiculos: list[AutomotorDB] = db.query(AutomotorDB).all()
         return vehiculos
     
     @staticmethod
-    def show_one(db: Session, placa: str) -> Dict[str, Any]:
-        vehiculo: Any = db.query(AutomotorDB).filter(AutomotorDB.placa == placa).first()
+    def show_one(db: Session, placa: str) -> Optional[AutomotorDB]:
+        vehiculo: Optional[AutomotorDB] = db.query(AutomotorDB).filter(AutomotorDB.placa == placa).first()
         if not vehiculo:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -29,9 +29,8 @@ class Automotor:
         return vehiculo
 
     @staticmethod
-    def insert_one(db: Session, data: list) -> Dict[str, Any]:
-        nuevo_vehiculo: List[str] = []
-        nuevo_vehiculo: AutomotorDB = AutomotorDB(
+    def insert_one(db: Session, data: dict) -> Optional[AutomotorDB]:
+        nuevo_vehiculo: Optional[AutomotorDB] = AutomotorDB(
             placa = data.placa,
             interno = data.interno,
             #estado = data.estado,
@@ -62,9 +61,9 @@ class Automotor:
             )
         
     @staticmethod
-    def update(db: Session, data: list) -> Dict[str, Any]:
+    def update(db: Session, data: dict) -> Optional[AutomotorDB]:
         #automotor_existente: AutomotorDB = db.query(AutomotorDB).filter(AutomotorDB.placa == data.placa).first()
-        automotor_existente: AutomotorDB = Automotor.show_one(db, data.placa)
+        automotor_existente: Optional[AutomotorDB] = Automotor.show_one(db, data.placa)
 
         automotor_existente.placa = data.placa
         automotor_existente.interno = data.interno
@@ -83,8 +82,8 @@ class Automotor:
 
         return automotor_existente
     
-    def delete(db: Session, placa: str) -> Any:
-        automotor_existente: AutomotorDB = Automotor.show_one(db, placa)
+    def delete(db: Session, placa: str) -> str | Optional[AutomotorDB]:
+        automotor_existente: Optional[AutomotorDB] = Automotor.show_one(db, placa)
         
         db.delete(automotor_existente)
         db.commit()

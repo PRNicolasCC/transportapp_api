@@ -33,6 +33,27 @@ class TipoDocumentoDB(Base):
     tipo = Column(String(30), nullable=False)
 
 # ----------------------------------------------------
+# Clase Automotor (Tabla 'solicitudes')
+# ----------------------------------------------------
+class SolicitudDB(Base):
+    __tablename__ = "solicitudes"
+
+    id = Column(Integer, primary_key=True)
+    nombre_pasajero = Column(String(50), nullable=False)
+    telefono = Column(String(25), nullable=False)
+    latitud = Column(Float, nullable=False)
+    longitud = Column(Float, nullable=False)
+    """ ubicacion = Column(
+        Geometry(
+            geometry_type='POINT',  
+            srid=4326,              
+            spatial_index=False,
+        ), 
+        nullable=False
+    ) """
+    fecha_solicitud = Column(DateTime, nullable=False, server_default=func.now())
+
+# ----------------------------------------------------
 # Clase Automotor (Tabla 'usuarios')
 # ----------------------------------------------------
 class UsuarioDB(Base):
@@ -51,15 +72,6 @@ class UsuarioDB(Base):
 # ----------------------------------------------------
 class AutomotorDB(Base):
     __tablename__ = "automotores"
-
-    # Clave primaria y otros campos requeridos
-    #id = Column(Integer, primary_key=True, index=True) # ID interno de DB. Las llaves primarias no necesitan índice
-    #placa = Column(String(10), unique=True, index=True, nullable=False)
-    #interno = Column(String(10), unique=True, index=True, nullable=False) # Nuevo campo solicitado
-    #marca = Column(String(50), nullable=False)
-    #modelo = Column(String(50), nullable=False)
-    #anio = Column(Integer, nullable=False)
-    #estado = Column(String(20), default="Activo")
     
     # Relación con Propietario
     #propietario_id = Column(Integer, ForeignKey("propietarios.id"))
@@ -76,7 +88,7 @@ class AutomotorDB(Base):
     codigo_chasis = Column(String(30))
     fecha_ingreso = Column(DateTime, nullable=False, server_default=func.now()) # es server_default y no default porque el valor asignado es generado directamente desde el servidor de la BD
     fecha_salida = Column(DateTime)
-    nit_propietario = Column(Integer, index=True, nullable=False)
+    nit_propietario = Column(Integer, nullable=False)
     tipo_combustible = Column(String(1))
     kilometraje = Column(Integer)
     cilindraje = Column(Integer)
@@ -122,15 +134,23 @@ class PasajeroDB(Base):
 
     identificacion = Column(Integer, primary_key=True)
     tipo_documento = Column(String(2), nullable=False, default="CC")
-    nombres = Column(String(50), nullable=False)
-    apellidos = Column(String(50), nullable=False)
+    nombre_completo = Column(String(100), nullable=False)
     telefono = Column(String(15), index=True)
     email = Column(String(50), index=True)
     direccion = Column(String(80))
+    #ubicacion_geografica = Column(
+        #Geometry(
+            #geometry_type='POINT',  # Tipo de dato espacial a usar (MySQL 'POINT')
+            #srid=4326,              # Sistema de Referencia Espacial (WGS84). En este caso no se usa para crear la estructura de la tabla ya que la versión de MySQL es inferior a la 8.0 y no acepta esta sintaxis para datos espaciales
+            #spatial_index=False,     # crea índice espacial sobre una columna geométrica en la BD para acelerar consultas relacionadas a esta columna específica. Es recomendable habilitarlo cuando se use constantemente el filtrado espacial
+        #), 
+        #nullable=True
+    #)
+
     ubicacion_geografica = Column(
         Geometry(
             geometry_type='POINT',  # Tipo de dato espacial a usar (MySQL 'POINT')
-            #srid=4326,              # Sistema de Referencia Espacial (WGS84). En este caso no se usa para crear la estructura de la tabla ya que la versión de MySQL es inferior a la 8.0 y no acepta esta sintaxis para datos espaciales
+            srid=4326,              # Sistema de Referencia Espacial (WGS84).
             spatial_index=False,     # crea índice espacial sobre una columna geométrica en la BD para acelerar consultas relacionadas a esta columna específica. Es recomendable habilitarlo cuando se use constantemente el filtrado espacial
         ), 
         nullable=True

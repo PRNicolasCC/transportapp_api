@@ -4,7 +4,9 @@ from sqlalchemy.orm import Session
 #from .schemas.automotor import Automotor, AutomotorCreate, AutomotorUpdate
 #from typing import List
 
-from routers import automotor
+from config.cors import setup_cors
+
+from routers import automotor, pasajeros, solicitudes
 
 app = FastAPI(
     title="TransportApp",
@@ -17,7 +19,11 @@ app = FastAPI(
 #models.Base.metadata.create_all(bind=connection.engine) # para este caso no se usa ya que se está usando la herramienta de migración Alembic
 # Para correr las migraciones, se modifica la variable target_metadata en el env.py
 
+setup_cors(app)
+
 app.include_router(automotor.router)
+app.include_router(pasajeros.router)
+app.include_router(solicitudes.router)
 
 @app.get("/")
 async def root():
