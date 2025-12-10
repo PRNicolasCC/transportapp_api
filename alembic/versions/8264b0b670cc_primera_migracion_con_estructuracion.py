@@ -1,8 +1,8 @@
-"""Creacion inicial de las tablas
+"""Primera migración con estructuración correcta de las tablas
 
-Revision ID: bd3fbecf6933
+Revision ID: 8264b0b670cc
 Revises: 
-Create Date: 2025-10-21 10:47:07.864993
+Create Date: 2025-11-16 17:39:22.805571
 
 """
 from typing import Sequence, Union
@@ -10,11 +10,10 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 
-import geoalchemy2.types
-
+import geoalchemy2
 
 # revision identifiers, used by Alembic.
-revision: str = 'bd3fbecf6933'
+revision: str = '8264b0b670cc'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -70,7 +69,8 @@ def upgrade() -> None:
     sa.Column('telefono', sa.String(length=15), nullable=True),
     sa.Column('email', sa.String(length=50), nullable=True),
     sa.Column('direccion', sa.String(length=80), nullable=True),
-    sa.Column('ubicacion_geografica', geoalchemy2.types.Geometry(geometry_type='POINT', srid=4326, dimension=2, spatial_index=False, from_text='ST_GeomFromEWKT', name='geometry'), nullable=True),
+    sa.Column('latitud', sa.Float(), nullable=False),
+    sa.Column('longitud', sa.Float(), nullable=False),
     sa.PrimaryKeyConstraint('identificacion')
     )
     op.create_index(op.f('ix_pasajeros_email'), 'pasajeros', ['email'], unique=False)

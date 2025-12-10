@@ -138,6 +138,9 @@ class PasajeroDB(Base):
     telefono = Column(String(15), index=True)
     email = Column(String(50), index=True)
     direccion = Column(String(80))
+
+    latitud = Column(Float, nullable=False)
+    longitud = Column(Float, nullable=False)
     #ubicacion_geografica = Column(
         #Geometry(
             #geometry_type='POINT',  # Tipo de dato espacial a usar (MySQL 'POINT')
@@ -147,14 +150,14 @@ class PasajeroDB(Base):
         #nullable=True
     #)
 
-    ubicacion_geografica = Column(
+    """ubicacion_geografica = Column(
         Geometry(
             geometry_type='POINT',  # Tipo de dato espacial a usar (MySQL 'POINT')
             srid=4326,              # Sistema de Referencia Espacial (WGS84).
             spatial_index=False,     # crea índice espacial sobre una columna geométrica en la BD para acelerar consultas relacionadas a esta columna específica. Es recomendable habilitarlo cuando se use constantemente el filtrado espacial
         ), 
         nullable=True
-    )
+    )"""
 
 # ----------------------------------------------------
 # Clase Pasajero (Tabla 'conductores')

@@ -22,7 +22,7 @@ class Pasajero:
         db: Session = ''
     ) -> Response:
         """
-        Función principal que maneja los mensajes entrantes de WhatsApp a través de Twilio y almacena la información ed cada solicitud.
+        Función principal que maneja los mensajes entrantes de WhatsApp a través de Twilio y almacena la información de cada solicitud.
         """
 
         # Diccionario para simular el estado de la conversación (para solicitar la ubicación una vez)
@@ -53,7 +53,7 @@ class Pasajero:
             # Responde al usuario
             response_message = (
                 f"¡Gracias! He recibido tu ubicación.\n"
-                f"📍 Coordenadas:\nLatitud: {latitude}\nLongitud: {longitude}\n\n"
+                #f"📍 Coordenadas:\nLatitud: {latitude}\nLongitud: {longitude}\n\n"
                 f"Ahora, por favor, dime: ¿Cuál es tu nombre completo?"
             )
             resp.message(response_message)
